@@ -19,8 +19,12 @@ import {
   useId,
   useMemo,
   useState,
+  type ChangeEvent,
+  type FocusEvent,
   type KeyboardEvent,
+  type MouseEventHandler,
   type ReactNode,
+  type RefCallback,
 } from 'react';
 
 import { t } from '@grafana/i18n';
@@ -35,7 +39,13 @@ import { Portal } from '../Portal/Portal';
 import { getTreeSelectStyles } from './TreeSelect.styles';
 import { type CascaderOption } from './types';
 
-type FloatingReferenceProps = ReturnType<ReturnType<typeof useInteractions>['getReferenceProps']>;
+interface TreeSelectTriggerProps {
+  ref: RefCallback<HTMLButtonElement>;
+  onClick: MouseEventHandler<HTMLButtonElement>;
+  'aria-controls': string;
+  'aria-expanded': boolean;
+  'aria-haspopup': 'tree';
+}
 
 export interface TreeSelectProps {
   separator?: string;
@@ -86,7 +96,7 @@ export interface HeadlessTreeSelectProps extends TreeSelectProps {
   onChangePath?: (values: string[], options: CascaderOption[]) => void;
   loadData?: (options: CascaderOption[]) => void;
   onOpenChange?: (open: boolean) => void;
-  renderTrigger?: (props: FloatingReferenceProps, open: boolean) => ReactNode;
+  renderTrigger?: (props: TreeSelectTriggerProps, open: boolean) => ReactNode;
   className?: string;
 }
 
@@ -134,9 +144,7 @@ function buildTreeData(
         menuLabel: normalizedQuery ? nextPath.join(separator) : option.label,
         displayLabel: displayAllSelectedLevels ? nextPath.join(separator) : option.label,
         children,
-        folder:
-          children.length > 0 ||
-          (option as CascaderOption & { isLeaf?: boolean }).isLeaf === false,
+        folder: children.length > 0 || option.isLeaf === false,
         disabled: Boolean(option.disabled),
         path: nextOptionPath,
       });
@@ -415,24 +423,25 @@ export const HeadlessTreeSelect = memo(
       <div className={className} data-testid={dataTestId}>
         {renderTrigger ? (
           renderTrigger(
-            getReferenceProps({
+            {
               ref: refs.setReference,
+              onClick: () => handleOpenChange(!open),
               'aria-controls': menuId,
               'aria-expanded': open,
               'aria-haspopup': 'tree',
-            }),
+            },
             open
           )
         ) : (
           <Input
             {...getReferenceProps({
               onBlur,
-              onChange: (event) => {
+              onChange: (event: ChangeEvent<HTMLInputElement>) => {
                 setQuery(event.currentTarget.value);
                 handleOpenChange(true);
               },
-              onFocus: (event) => event.currentTarget.select(),
-              onKeyDown: (event) => {
+              onFocus: (event: FocusEvent<HTMLInputElement>) => event.currentTarget.select(),
+              onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
                 if (event.key === 'ArrowDown' && open) {
                   event.preventDefault();
                   focusFirstTreeItem();

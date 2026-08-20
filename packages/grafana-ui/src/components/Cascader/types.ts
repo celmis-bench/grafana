@@ -10,6 +10,8 @@ export interface CascaderOption {
   /** Items are flattened into the list of selectable options recursively. */
   items?: CascaderOption[];
   disabled?: boolean;
+  /** Set to false for a branch whose children are loaded asynchronously. */
+  isLeaf?: boolean;
   /** Avoid using. */
   title?: string;
   /** Use items instead. Children exists for backwards compatibility. */

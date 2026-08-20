@@ -1,10 +1,9 @@
 import { css } from '@emotion/css';
-import { type ButtonHTMLAttributes, type Ref } from 'react';
 
 import { type GrafanaTheme2 } from '@grafana/data';
 
 import { useStyles2 } from '../../themes/ThemeContext';
-import { Button, type ButtonProps } from '../Button/Button';
+import { Button } from '../Button/Button';
 import { HeadlessTreeSelect } from '../Cascader/TreeSelectImplementation';
 import { type CascaderOption } from '../Cascader/types';
 import { Icon } from '../Icon/Icon';
@@ -12,6 +11,12 @@ import { Icon } from '../Icon/Icon';
 import { type ButtonCascaderProps, type CascaderFieldNames } from './types';
 
 export type { ButtonCascaderProps, CascaderFieldNames } from './types';
+
+function isCascaderOptionArray(
+  value: CascaderOption[keyof CascaderOption]
+): value is CascaderOption[] {
+  return Array.isArray(value);
+}
 
 function mapOptions(
   options: CascaderOption[],
@@ -22,20 +27,18 @@ function mapOptions(
   const childrenField = fieldNames.children ?? 'children';
 
   return options.map((option) => {
-    const source = option as unknown as Record<PropertyKey, unknown>;
-    const children = source[childrenField] as CascaderOption[] | undefined;
-    const mapped = {
-      label: String(source[labelField] ?? ''),
-      value: String(source[valueField] ?? ''),
+    const rawValue = option[valueField];
+    const value = rawValue == null ? '' : String(rawValue);
+    const rawLabel = option[labelField];
+    const rawChildren = option[childrenField];
+
+    return {
+      label: typeof rawLabel === 'string' ? rawLabel : value,
+      value,
       disabled: option.disabled,
-      children: children ? mapOptions(children, fieldNames) : undefined,
-    } as CascaderOption & { isLeaf?: boolean };
-
-    if (source.isLeaf === false) {
-      mapped.isLeaf = false;
-    }
-
-    return mapped;
+      isLeaf: option.isLeaf,
+      children: isCascaderOptionArray(rawChildren) ? mapOptions(rawChildren, fieldNames) : undefined,
+    };
   });
 }
 
@@ -82,8 +85,8 @@ export const ButtonCascader = ({
             disabled={disabled}
             variant={variant}
             {...(buttonProps ?? {})}
-            {...(rest as ButtonHTMLAttributes<HTMLButtonElement> & ButtonProps)}
-            ref={ref as Ref<HTMLButtonElement>}
+            {...rest}
+            ref={ref}
             onClick={(event) => {
               buttonProps?.onClick?.(event);
               if (!event.defaultPrevented) {
