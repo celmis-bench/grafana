@@ -4,7 +4,7 @@ import { getValueFormats, type SelectableValue } from '@grafana/data';
 import { selectors } from '@grafana/e2e-selectors';
 import { t } from '@grafana/i18n';
 
-import { Cascader2 } from '../Cascader/Cascader2';
+import { TreeSelect } from '../Cascader/TreeSelect';
 import { type CascaderOption } from '../Cascader/types';
 
 export interface UnitPickerProps {
@@ -54,7 +54,7 @@ export const UnitPicker = memo<UnitPickerProps>(({ onChange, value, width, id })
   }
 
   return (
-    <Cascader2
+    <TreeSelect
       id={id}
       width={width}
       initialValue={current && current.label}

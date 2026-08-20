@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 
 import { mockComboboxRect } from '../../test-utils/mockDom';
 
-import { Cascader2 } from './Cascader2';
+import { TreeSelect } from './TreeSelect';
 
 const options = [
   {
@@ -17,16 +17,16 @@ const options = [
   { label: 'Standalone', value: '4' },
 ];
 
-describe('Cascader2', () => {
+describe('TreeSelect', () => {
   beforeAll(() => {
     mockComboboxRect();
   });
 
   it('expands nested options and selects leaves', async () => {
     const onSelect = jest.fn();
-    render(<Cascader2 options={options} onSelect={onSelect} />);
+    render(<TreeSelect options={options} onSelect={onSelect} />);
 
-    await userEvent.click(screen.getByRole('combobox'));
+    await userEvent.click(await screen.findByRole('combobox'));
 
     expect(screen.queryByRole('treeitem', { name: 'Second' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('treeitem', { name: 'First' }));
@@ -37,9 +37,9 @@ describe('Cascader2', () => {
   });
 
   it('collapses an expanded branch', async () => {
-    render(<Cascader2 options={options} onSelect={jest.fn()} />);
+    render(<TreeSelect options={options} onSelect={jest.fn()} />);
 
-    await userEvent.click(screen.getByRole('combobox'));
+    await userEvent.click(await screen.findByRole('combobox'));
     await userEvent.click(screen.getByRole('treeitem', { name: 'First' }));
     expect(screen.getByRole('treeitem', { name: 'Second' })).toBeInTheDocument();
 
@@ -47,9 +47,9 @@ describe('Cascader2', () => {
     expect(screen.queryByRole('treeitem', { name: 'Second' })).not.toBeInTheDocument();
   });
 
-  it('displays the full path when requested', () => {
+  it('displays the full path when requested', async () => {
     render(
-      <Cascader2
+      <TreeSelect
         options={options}
         initialValue="2"
         displayAllSelectedLevels
@@ -58,12 +58,12 @@ describe('Cascader2', () => {
       />
     );
 
-    expect(screen.getByDisplayValue('First-Second')).toBeInTheDocument();
+    expect(await screen.findByDisplayValue('First-Second')).toBeInTheDocument();
   });
 
   it('formats the custom-value description', async () => {
     render(
-      <Cascader2
+      <TreeSelect
         options={options}
         allowCustomValue
         formatCreateLabel={(value) => `Custom unit: ${value}`}
@@ -71,7 +71,7 @@ describe('Cascader2', () => {
       />
     );
 
-    await userEvent.type(screen.getByRole('combobox'), 'custom');
+    await userEvent.type(await screen.findByRole('combobox'), 'custom');
 
     expect(await screen.findByRole('treeitem', { name: 'custom' })).toBeInTheDocument();
     expect(screen.getByText('Custom unit: custom')).toBeInTheDocument();

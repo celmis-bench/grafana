@@ -2,7 +2,7 @@ import { css } from '@emotion/css';
 
 import { type GrafanaTheme2 } from '@grafana/data';
 
-export function getCascader2Styles(theme: GrafanaTheme2) {
+export function getTreeSelectStyles(theme: GrafanaTheme2) {
   return {
     menu: css({
       background: theme.components.dropdown.background,

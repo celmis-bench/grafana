@@ -5,7 +5,7 @@ import { type GrafanaTheme2 } from '@grafana/data';
 
 import { useStyles2 } from '../../themes/ThemeContext';
 import { Button, type ButtonProps } from '../Button/Button';
-import { HeadlessCascader } from '../Cascader/Cascader2';
+import { HeadlessTreeSelect } from '../Cascader/TreeSelectImplementation';
 import { type CascaderOption } from '../Cascader/types';
 import { Icon } from '../Icon/Icon';
 
@@ -65,7 +65,7 @@ export const ButtonCascader = ({
   const mappedOptions = mapOptions(options, fieldNames);
 
   return (
-    <HeadlessCascader
+    <HeadlessTreeSelect
       options={mappedOptions}
       valuePath={value}
       onSelect={() => {}}

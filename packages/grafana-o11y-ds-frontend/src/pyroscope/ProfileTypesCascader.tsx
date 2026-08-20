@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { Cascader2, type CascaderOption } from '@grafana/ui';
+import { TreeSelect, type CascaderOption } from '@grafana/ui';
 
 import { type ProfileTypeMessage } from './types';
 
@@ -16,7 +16,7 @@ export function ProfileTypesCascader(props: Props) {
   const cascaderOptions = useCascaderOptions(props.profileTypes);
 
   return (
-    <Cascader2
+    <TreeSelect
       placeholder={props.placeholder}
       separator={'-'}
       displayAllSelectedLevels={true}

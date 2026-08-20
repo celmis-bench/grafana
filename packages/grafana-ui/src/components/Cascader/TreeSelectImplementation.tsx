@@ -32,12 +32,12 @@ import { Input } from '../Input/Input';
 import { Stack } from '../Layout/Stack/Stack';
 import { Portal } from '../Portal/Portal';
 
-import { getCascader2Styles } from './Cascader2.styles';
+import { getTreeSelectStyles } from './TreeSelect.styles';
 import { type CascaderOption } from './types';
 
 type FloatingReferenceProps = ReturnType<ReturnType<typeof useInteractions>['getReferenceProps']>;
 
-export interface Cascader2Props {
+export interface TreeSelectProps {
   separator?: string;
   placeholder?: string;
   options: CascaderOption[];
@@ -79,7 +79,7 @@ interface SelectedValue {
   label: string;
 }
 
-export interface HeadlessCascaderProps extends Cascader2Props {
+export interface HeadlessTreeSelectProps extends TreeSelectProps {
   changeOnSelect?: boolean;
   hideActiveLevelLabel?: boolean;
   valuePath?: string[];
@@ -216,7 +216,7 @@ interface CascaderTreeProps {
 }
 
 function CascaderTree({ data, menuId, selectedValue, onActivate }: CascaderTreeProps) {
-  const styles = useStyles2(getCascader2Styles);
+  const styles = useStyles2(getTreeSelectStyles);
   const tree = useTree<CascaderTreeNode>({
     rootItemId: ROOT_ID,
     getItemName: (item) => item.getItemData().menuLabel,
@@ -239,12 +239,12 @@ function CascaderTree({ data, menuId, selectedValue, onActivate }: CascaderTreeP
     tree.rebuildTree();
   }, [data, tree]);
 
-  const containerProps = tree.getContainerProps(t('grafana-ui.cascader2.tree-label', 'Available options'));
+  const containerProps = tree.getContainerProps(t('grafana-ui.tree-select.tree-label', 'Available options'));
   const items = tree.getItems();
   if (items.length === 0) {
     return (
       <div {...containerProps} id={menuId} className={styles.tree}>
-        <div className={styles.empty}>{t('grafana-ui.cascader2.no-options', 'No options found.')}</div>
+        <div className={styles.empty}>{t('grafana-ui.tree-select.no-options', 'No options found.')}</div>
       </div>
     );
   }
@@ -299,7 +299,7 @@ function CascaderTree({ data, menuId, selectedValue, onActivate }: CascaderTreeP
  *
  * @alpha
  */
-export const HeadlessCascader = memo(
+export const HeadlessTreeSelect = memo(
   ({
     separator = DEFAULT_SEPARATOR,
     placeholder,
@@ -325,8 +325,8 @@ export const HeadlessCascader = memo(
     renderTrigger,
     className,
     'data-testid': dataTestId,
-  }: HeadlessCascaderProps) => {
-    const styles = useStyles2(getCascader2Styles);
+  }: HeadlessTreeSelectProps) => {
+    const styles = useStyles2(getTreeSelectStyles);
     const menuId = `cascader-${useId().replace(/:/g, '-')}`;
     const [isOpen, setIsOpen] = useState(alwaysOpen);
     const [query, setQuery] = useState('');
@@ -456,7 +456,7 @@ export const HeadlessCascader = memo(
                 {isClearable && selected && (
                   <IconButton
                     name="times"
-                    aria-label={t('grafana-ui.cascader2.clear-button', 'Clear selection')}
+                    aria-label={t('grafana-ui.tree-select.clear-button', 'Clear selection')}
                     onClick={(event) => {
                       event.preventDefault();
                       event.stopPropagation();
@@ -500,8 +500,8 @@ export const HeadlessCascader = memo(
   }
 );
 
-HeadlessCascader.displayName = 'HeadlessCascader';
+HeadlessTreeSelect.displayName = 'HeadlessTreeSelect';
 
-export const Cascader2 = memo((props: Cascader2Props) => <HeadlessCascader {...props} />);
+export const TreeSelectImplementation = memo((props: TreeSelectProps) => <HeadlessTreeSelect {...props} />);
 
-Cascader2.displayName = 'Cascader2';
+TreeSelectImplementation.displayName = 'TreeSelectImplementation';
